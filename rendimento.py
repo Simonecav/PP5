@@ -35,7 +35,13 @@ sV = S*sh
 n = (P[0]*V[0])/(R*(T_a+273.15))
 sn = n*sqrt((sP/P)**2 + (sV/V)**2 + (sT_a/T_a)**2)
 Qass = n*cp*(T_c - T_a) # J
-L = (m*1000)*g*((h[30:40].mean() - h.min())*1000) # J
+sQass = Qass((sn/n)**2 + ((sT_a**2 + sT_c**2)/(T_c - T_a))**2)
+
+h_max = h[h >= 30 & h <= 40]
+h_d = h_max.mean()
+h_b = h.min()
+L = (m*1000)*g*((h_d - h_b)*1000) # J
+
 
 efficiency = L/Qass
 d_efficiency = "mastronero"

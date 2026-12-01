@@ -16,8 +16,8 @@ span_di_tempo = ((), (), ())
 N = len(span_di_tempo)
 
 var_strum_T = (0.05**2)/12 # K
-var_strum_h = ((0.022/1000)**2)/12 # m
-var_strum_P = ((0.005*1000)**2)/12 # Pa
+var_strum_h = (0.022**2)/12 # m
+var_strum_P = ((0.005)**2)/12 # Pa
 P_a = 0
 
 efficiency = DataFrame({
@@ -30,10 +30,10 @@ efficiency = DataFrame({
 for i in range(N):
     P_rel = convert(f"./dati/{i+1}/press.txt") # kPa
     P = (P_rel["Pressione(kPa)"] + P_a)*1000 # Pa
-    sP = sqrt(var_strum_P + (0.5*1000)**2) # Pa
+    sP = sqrt(var_strum_P + 0.5**2)*1000 # Pa
     df_h = convert(f"./dati/{i+1}/pos.txt")
     h = (df_h["Posizione(mm)"] + h_0)/1000 # m
-    sh = sqrt(var_strum_h + ((1/1000)**2))
+    sh = sqrt(var_strum_h + 1)/1000
 
     T_f_data = convert(f"./dati/{i+1}/temp_f.txt")["Temperatura(C)"][-10:] + 273.15
     T_a = T_f_data.mean()
@@ -55,9 +55,9 @@ for i in range(N):
 
     h_max = h[h[(df_h["Tempo(s)"] >= span_di_tempo[i][0]) & (df_h["Tempo(s)"] <= span_di_tempo[i][1])].index]
     h_d = h_max.mean()
-    sh_d = sqrt((h_max.std(ddof=1)**2)/len(h_max) + var_strum_h)
+    sh_d = sqrt((h_max.std(ddof=1)**2)/len(h_max) + (var_strum_h/(1000**2))) # varianza in m
     h_b = h.min()
-    sh_b = sqrt(var_strum_h)
+    sh_b = sqrt(var_strum_h/(1000**2)) # varianza in m
 
     L = (m/1000)*g*((h_d - h_b)) # J
     sL = L*sqrt((sm/m)**2 + (sh_d**2 + sh_b**2)/((h_d - h_b)**2)) # per la massa si semplifica il "*1000"
@@ -72,7 +72,7 @@ for i in range(N):
     ax.set_xlabel("$t$ [s]")
     ax.set_ylabel("$P$ [kPa]")
     ax.set_title("Pressione relativa vs tempo")
-    fig.savefig(f"P(t)_{i+1}.png")
+    fig.savefig(f"./immagini/P(t)_{i+1}.png")
     
     fig, ax = plt.subplots()
     ax.grid()
@@ -80,7 +80,7 @@ for i in range(N):
     ax.set_xlabel("$t$ [s]")
     ax.set_ylabel("$h$ [mm]")
     ax.set_title("Posizione relativa vs tempo")
-    fig.savefig(f"h(t)_{i+1}.png")
+    fig.savefig(f"./immagini/h(t)_{i+1}.png")
     
     fig, ax = plt.subplots()
     ax.grid()
@@ -88,7 +88,7 @@ for i in range(N):
     ax.set_xlabel("$h$ [mm]")
     ax.set_ylabel("$P$ [kPa]")
     ax.set_title("Pressione relativa vs posizione relativa")
-    fig.savefig(f"P(h)_{i+1}.png")
+    fig.savefig(f"./immagini/P(h)_{i+1}.png")
 
 
 plt.show()
